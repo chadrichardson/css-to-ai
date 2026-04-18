@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS to AI — DevTools to AI Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ───────────────────────────────────────────
+       CSS to AI — Landing page
+       Anthropic-inspired warm palette
+    ─────────────────────────────────────────── */
+
+    :root {
+      --parchment:      #f5f4ed;
+      --ivory:          #faf9f5;
+      --white:          #ffffff;
+      --warm-sand:      #e8e6dc;
+
+      --near-black:     #141413;
+      --charcoal-warm:  #4d4c48;
+      --olive-gray:     #5e5d59;
+      --stone-gray:     #87867f;
+
+      --terracotta:     #c96442;
+      --coral:          #d97757;
+
+      --border-cream:   #f0eee6;
+      --border-warm:    #e8e6dc;
+      --ring-warm:      #d1cfc5;
+
+      --shadow-whisper: rgba(0, 0, 0, 0.05) 0px 4px 24px;
+
+      --font-serif:     Georgia, 'Times New Roman', serif;
+      --font-ui:        'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+      --font-mono:      'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background: var(--parchment);
+      color: var(--near-black);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    /* ── Card ── */
+
+    .card {
+      background: var(--ivory);
+      border: 1px solid var(--border-warm);
+      border-radius: 16px;
+      box-shadow: var(--shadow-whisper);
+      width: 100%;
+      max-width: 520px;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+
+    .card-header {
+      padding: 36px 32px 28px;
+      border-bottom: 1px solid var(--border-cream);
+    }
+
+    .tool-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--parchment);
+      border: 1px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--terracotta);
+      flex-shrink: 0;
+    }
+
+    .tool-name {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--near-black);
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .tool-tagline {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--stone-gray);
+      margin-top: 4px;
+      letter-spacing: 0.01em;
+    }
+
+    .tool-desc {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--charcoal-warm);
+      letter-spacing: -0.003em;
+    }
+
+    /* ── Steps ── */
+
+    .card-steps {
+      padding: 28px 32px 30px;
+      border-bottom: 1px solid var(--border-cream);
+      background: var(--parchment);
+    }
+
+    .steps-label {
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--stone-gray);
+      margin-bottom: 18px;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ivory);
+      border: 1px solid var(--ring-warm);
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--terracotta);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .step-text {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--olive-gray);
+    }
+
+    .step-text strong {
+      color: var(--near-black);
+      font-weight: 500;
+    }
+
+    .step-text code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--ivory);
+      border: 1px solid var(--border-warm);
+      color: var(--charcoal-warm);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    /* ── Footer ── */
+
+    .card-footer {
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-hint {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--stone-gray);
+      line-height: 1.55;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px 9px 14px;
+      background: var(--terracotta);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ivory);
+      letter-spacing: 0.01em;
+      box-shadow:
+        var(--terracotta) 0px 0px 0px 0px,
+        var(--terracotta) 0px 0px 0px 1px;
+      transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      background: var(--coral);
+      box-shadow:
+        var(--coral) 0px 0px 0px 0px,
+        var(--coral) 0px 0px 0px 1px;
+      transform: translateY(-1px);
+    }
+
+    .copy-btn:active {
+      transform: translateY(0);
+    }
+
+    .copy-btn.ok {
+      background: #3f7d5c;
+      box-shadow:
+        #3f7d5c 0px 0px 0px 0px,
+        #3f7d5c 0px 0px 0px 1px;
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Script source — hidden, read by JS on copy.
+       The CSS block inside styleEl.textContent is synced from tool.css.
+       When tool.css changes, paste its contents into that string. -->
+  <textarea id="script-src" hidden>/**
+ * CSS to AI — DevTools to AI Editor
+ *
+ * Paste into the browser's DevTools console on page load.
+ * Captures a CSS baseline, then on click captures the diff from baseline to current state.
+ * Outputs a structured JSON payload + AI prompt to paste into any AI editor.
+ *
+ * Re-pasting the script resets the baseline.
+ */
+(function () {
+  'use strict';
+
+  // --- Reset on re-paste ---
+  if (window.__cssDiff) window.__cssDiff.destroy();
+
+  // --- Inject fonts ---
+  const _font = document.createElement('link');
+  _font.rel = 'stylesheet';
+  _font.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap';
+  document.head.appendChild(_font);
+
+  // ─────────────────────────────────────────────
+  //  Core diff logic
+  // ─────────────────────────────────────────────
+
+  // Parse cssText directly so shorthand declarations (including those with
+  // var() references) are captured as-declared rather than as the CSSOM's
+  // normalized longhand expansion, which is unreliable and browser-dependent.
+  function parseDeclarations(cssText) {
+    const map = new Map();
+    const re = /\s*([\w-]+)\s*:\s*((?:[^;!]|!(?!important))+?)(?:\s*!important)?\s*(?:;|$)/gm;
+    let m;
+    while ((m = re.exec(cssText)) !== null) {
+      const prop = m[1].trim().toLowerCase();
+      const val = m[2].trim();
+      if (prop && val) map.set(prop, val);
+    }
+    return map;
+  }
+
+  function snapshotCSS() {
+    const snap = new Map();
+
+    function walkRules(rules, mediaContext) {
+      for (const rule of rules) {
+        if (rule instanceof CSSStyleRule) {
+          const sel = mediaContext ? `@media ${mediaContext} { ${rule.selectorText} }` : rule.selectorText;
+          if (!snap.has(sel)) snap.set(sel, new Map());
+          const props = snap.get(sel);
+          for (const [prop, val] of parseDeclarations(rule.style.cssText)) {
+            props.set(prop, val);
+          }
+        } else if (rule instanceof CSSMediaRule) {
+          walkRules(rule.cssRules, rule.conditionText ?? rule.media.mediaText);
+        } else if (rule instanceof CSSSupportsRule) {
+          walkRules(rule.cssRules, mediaContext);
+        }
+      }
+    }
+
+    for (const sheet of document.styleSheets) {
+      try {
+        walkRules(sheet.cssRules, null);
+      } catch (_) { /* cross-origin stylesheet — skip */ }
+    }
+    return snap;
+  }
+
+  function diffCSS(baseline, current) {
+    const changes = [];
+    for (const [selector, currentProps] of current) {
+      const baselineProps = baseline.get(selector) ?? new Map();
+      for (const [prop, newVal] of currentProps) {
+        const oldVal = baselineProps.get(prop) ?? '';
+        if (oldVal !== newVal) {
+          // Skip browser-synthesized "initial" values for properties absent at baseline
+          if (oldVal === '' && newVal === 'initial') continue;
+          changes.push({ selector, property: prop, oldValue: oldVal, newValue: newVal });
+        }
+      }
+      // Detect properties disabled/removed in DevTools (present in baseline, absent in current)
+      for (const [prop, oldVal] of baselineProps) {
+        if (!currentProps.has(prop)) {
+          changes.push({ selector, property: prop, oldValue: oldVal, newValue: '' });
+        }
+      }
+    }
+    return changes;
+  }
+
+  // ─────────────────────────────────────────────
+  //  Shorthand consolidation
+  //  When all longhands of a shorthand changed
+  //  from the same old value to the same new value,
+  //  collapse them into a single shorthand entry.
+  // ─────────────────────────────────────────────
+
+  const SHORTHAND_GROUPS = [
+    { shorthand: 'border-radius',  longhands: ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius'] },
+    { shorthand: 'margin',         longhands: ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'] },
+    { shorthand: 'padding',        longhands: ['padding-top', 'padding-right', 'padding-bottom', 'padding-left'] },
+    { shorthand: 'border-width',   longhands: ['border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width'] },
+    { shorthand: 'border-color',   longhands: ['border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color'] },
+    { shorthand: 'border-style',   longhands: ['border-top-style', 'border-right-style', 'border-bottom-style', 'border-left-style'] },
+    { shorthand: 'overflow',       longhands: ['overflow-x', 'overflow-y'] },
+  ];
+
+  function consolidateShorthands(changes) {
+    const result = [...changes];
+    for (const { shorthand, longhands } of SHORTHAND_GROUPS) {
+      const selectors = [...new Set(result.map(c => c.selector))];
+      for (const selector of selectors) {
+        const matched = result.filter(c => c.selector === selector && longhands.includes(c.property));
+        if (matched.length !== longhands.length) continue;
+        const allSameOld = matched.every(c => c.oldValue === matched[0].oldValue);
+        const allSameNew = matched.every(c => c.newValue === matched[0].newValue);
+        if (!allSameOld || !allSameNew) continue;
+        // Remove longhands, insert consolidated shorthand at position of first match
+        const firstIdx = result.indexOf(matched[0]);
+        for (const c of matched) result.splice(result.indexOf(c), 1);
+        result.splice(firstIdx, 0, { selector, property: shorthand, oldValue: matched[0].oldValue, newValue: matched[0].newValue });
+      }
+    }
+    return result;
+  }
+
+  // ─────────────────────────────────────────────
+  //  JSON syntax highlighter
+  // ─────────────────────────────────────────────
+
+  function highlightJSON(json) {
+    return json
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(
+        /("(\\u[0-9a-fA-F]{4}|\\[^u]|[^\\"])*"(\s*:)?|true|false|null|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+        (match) => {
+          if (/^"/.test(match)) {
+            return /:$/.test(match)
+              ? `<span class="jk">${match}</span>`
+              : `<span class="jv">${match}</span>`;
+          }
+          if (/true|false/.test(match)) return `<span class="jb">${match}</span>`;
+          return `<span class="jn">${match}</span>`;
+        }
+      );
+  }
+
+  // ─────────────────────────────────────────────
+  //  Instructions payload
+  // ─────────────────────────────────────────────
+
+  const INSTRUCTIONS =
+    'Below is a JSON array of CSS changes captured from browser DevTools.\n' +
+    'Each object has: selector, property, oldValue, newValue.\n' +
+    'Find the selector in the project\'s CSS file(s), locate the property, and update it from oldValue to newValue.\n' +
+    'If newValue is empty, remove the property entirely.\n' +
+    'Do not create new selectors or reorganize files — apply only these exact changes.';
+
+  // ─────────────────────────────────────────────
+  //  Shadow DOM host (fully isolated from page)
+  // ─────────────────────────────────────────────
+
+  const host = document.createElement('div');
+  host.id = '__css-diff-host';
+  host.style.cssText = 'all:initial;position:fixed;top:0;left:0;pointer-events:none;z-index:2147483647;';
+  document.body.appendChild(host);
+  const shadow = host.attachShadow({ mode: 'open' });
+
+  // ─────────────────────────────────────────────
+  //  Styles — kept in sync with tool.css
+  // ─────────────────────────────────────────────
+
+  const styleEl = document.createElement('style');
+  styleEl.textContent = `
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :host {
+      --parchment:      #f5f4ed;
+      --ivory:          #faf9f5;
+      --white:          #ffffff;
+      --warm-sand:      #e8e6dc;
+      --dark-surface:   #30302e;
+
+      --near-black:     #141413;
+      --charcoal-warm:  #4d4c48;
+      --olive-gray:     #5e5d59;
+      --stone-gray:     #87867f;
+      --warm-silver:    #b0aea5;
+
+      --terracotta:     #c96442;
+      --coral:          #d97757;
+
+      --border-cream:   #f0eee6;
+      --border-warm:    #e8e6dc;
+      --ring-warm:      #d1cfc5;
+      --ring-deep:      #c2c0b6;
+
+      --shadow-whisper: rgba(0, 0, 0, 0.05) 0px 4px 24px;
+      --shadow-modal:   rgba(0, 0, 0, 0.12) 0px 16px 60px, rgba(0, 0, 0, 0.06) 0px 4px 16px;
+
+      --r-sm:           8px;
+      --r:              12px;
+      --r-lg:           16px;
+
+      --font-serif:     Georgia, 'Times New Roman', serif;
+      --font-ui:        'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+      --font-mono:      'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    #btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      pointer-events: all;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 18px 9px 14px;
+      background: var(--ivory);
+      border: 1px solid var(--border-warm);
+      border-radius: 100px;
+      cursor: pointer;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--near-black);
+      letter-spacing: -0.005em;
+      box-shadow:
+        rgba(0, 0, 0, 0.06) 0px 1px 2px,
+        rgba(0, 0, 0, 0.04) 0px 4px 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease, background 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      white-space: nowrap;
+    }
+
+    #btn:hover {
+      background: var(--white);
+      border-color: var(--ring-warm);
+      box-shadow:
+        rgba(0, 0, 0, 0.08) 0px 2px 4px,
+        rgba(0, 0, 0, 0.06) 0px 8px 20px;
+      transform: translateY(-1px);
+    }
+
+    #btn:active {
+      transform: translateY(0);
+      box-shadow: rgba(0, 0, 0, 0.05) 0px 1px 2px;
+    }
+
+    .btn-pip {
+      flex-shrink: 0;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      animation: blink 2.4s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.35; }
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: all;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(20, 20, 19, 0.4);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    #overlay.visible { opacity: 1; }
+    #overlay.gone    { display: none; }
+
+    #modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: min(720px, calc(100dvh - 40px));
+      display: flex;
+      flex-direction: column;
+      background: var(--ivory);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      transform: scale(0.97) translateY(6px);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #overlay.visible #modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .mh {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-cream);
+      flex-shrink: 0;
+      background: var(--ivory);
+    }
+
+    .mh-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--r-sm);
+      background: var(--parchment);
+      border: 1px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+      color: var(--terracotta);
+    }
+
+    .mh-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--near-black);
+      letter-spacing: -0.005em;
+      flex: 1;
+    }
+
+    .mh-badge {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--terracotta);
+      letter-spacing: 0.01em;
+    }
+
+    .mh-close {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-warm);
+      background: transparent;
+      cursor: pointer;
+      color: var(--stone-gray);
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+      font-family: var(--font-ui);
+      padding: 0;
+    }
+
+    .mh-close:hover {
+      background: var(--border-cream);
+      color: var(--near-black);
+      border-color: var(--ring-warm);
+    }
+
+    .mb {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: var(--ring-warm) transparent;
+    }
+
+    .mb::-webkit-scrollbar { width: 4px; }
+    .mb::-webkit-scrollbar-track { background: transparent; }
+    .mb::-webkit-scrollbar-thumb { background: var(--ring-warm); border-radius: 10px; }
+
+    .s-instructions {
+      padding: 24px 20px 22px;
+      border-bottom: 1px solid var(--border-cream);
+      background: var(--parchment);
+    }
+
+    .s-label {
+      font-family: var(--font-ui);
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--stone-gray);
+      margin-bottom: 14px;
+    }
+
+    .s-instructions p {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--charcoal-warm);
+      letter-spacing: -0.003em;
+    }
+
+    .s-json {
+      padding: 22px 20px 22px;
+      background: var(--ivory);
+    }
+
+    .json-pre {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.75;
+      color: var(--near-black);
+      white-space: pre;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--ring-warm) transparent;
+    }
+
+    .json-pre::-webkit-scrollbar { height: 4px; }
+    .json-pre::-webkit-scrollbar-thumb { background: var(--ring-warm); border-radius: 10px; }
+
+    .jk { color: var(--terracotta); }
+    .jv { color: #3f7d5c; }
+    .jn { color: var(--olive-gray); }
+    .jb { color: var(--coral); }
+
+    .empty {
+      padding: 48px 20px;
+      text-align: center;
+    }
+
+    .empty-glyph {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      color: var(--ring-warm);
+      margin-bottom: 12px;
+    }
+
+    .empty p {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      color: var(--stone-gray);
+      line-height: 1.6;
+    }
+
+    .mf {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-cream);
+      flex-shrink: 0;
+      background: var(--ivory);
+    }
+
+    .mf-meta {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: var(--stone-gray);
+      letter-spacing: 0.01em;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px 8px 12px;
+      background: var(--terracotta);
+      border: none;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ivory);
+      letter-spacing: 0.01em;
+      box-shadow:
+        var(--terracotta) 0px 0px 0px 0px,
+        var(--terracotta) 0px 0px 0px 1px;
+      transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+    }
+
+    .copy-btn:hover {
+      background: var(--coral);
+      box-shadow:
+        var(--coral) 0px 0px 0px 0px,
+        var(--coral) 0px 0px 0px 1px;
+      transform: translateY(-1px);
+    }
+
+    .copy-btn:active { transform: translateY(0); }
+
+    .copy-btn.ok {
+      background: #3f7d5c;
+      box-shadow:
+        #3f7d5c 0px 0px 0px 0px,
+        #3f7d5c 0px 0px 0px 1px;
+    }
+  `;
+  shadow.appendChild(styleEl);
+
+  // ─────────────────────────────────────────────
+  //  Floating button
+  // ─────────────────────────────────────────────
+
+  const btn = document.createElement('button');
+  btn.id = 'btn';
+  btn.innerHTML = '<span class="btn-pip"></span>CSS to AI';
+  shadow.appendChild(btn);
+
+  // ─────────────────────────────────────────────
+  //  Modal
+  // ─────────────────────────────────────────────
+
+  const overlay = document.createElement('div');
+  overlay.id = 'overlay';
+  overlay.classList.add('gone');
+  overlay.innerHTML = `
+    <div id="modal">
+      <div class="mh">
+        <div class="mh-icon">◈</div>
+        <span class="mh-title">CSS to AI</span>
+        <span class="mh-badge" id="badge">— changes</span>
+        <button class="mh-close" id="closeBtn" aria-label="Close">×</button>
+      </div>
+
+      <div class="mb" id="modalBody">
+        <div class="s-instructions">
+          <div class="s-label">Instructions for AI</div>
+          <p>${INSTRUCTIONS}</p>
+        </div>
+        <div class="s-json">
+          <div class="s-label">JSON Diff</div>
+          <pre class="json-pre" id="jsonPre"></pre>
+        </div>
+      </div>
+
+      <div class="mf">
+        <span class="mf-meta" id="footerMeta"></span>
+        <button class="copy-btn" id="copyBtn">Copy All</button>
+      </div>
+    </div>
+  `;
+  shadow.appendChild(overlay);
+
+  const badge = shadow.getElementById('badge');
+  const jsonPre = shadow.getElementById('jsonPre');
+  const footerMeta = shadow.getElementById('footerMeta');
+  const copyBtn = shadow.getElementById('copyBtn');
+  const closeBtn = shadow.getElementById('closeBtn');
+  const sJsonDiv = overlay.querySelector('.s-json');
+
+  // ─────────────────────────────────────────────
+  //  Open / close
+  // ─────────────────────────────────────────────
+
+  function openModal() {
+    const changes = consolidateShorthands(diffCSS(baseline, snapshotCSS()));
+    const n = changes.length;
+    const json = JSON.stringify(changes, null, 2);
+
+    badge.textContent = `${n} change${n !== 1 ? 's' : ''}`;
+    footerMeta.textContent = `${n} object${n !== 1 ? 's' : ''} · ${json.length} chars`;
+
+    // Reset section-json to default structure in case it was replaced
+    sJsonDiv.innerHTML = `
+      <div class="s-label">JSON Diff</div>
+      <pre class="json-pre" id="jsonPre"></pre>
+    `;
+
+    if (n === 0) {
+      sJsonDiv.innerHTML = `
+        <div class="empty">
+          <div class="empty-glyph">∅</div>
+          <p>No changes detected since the baseline<br>was captured. Make some edits in DevTools first.</p>
+        </div>
+      `;
+    } else {
+      sJsonDiv.querySelector('.json-pre').innerHTML = highlightJSON(json);
+    }
+
+    overlay.classList.remove('gone');
+    requestAnimationFrame(() => overlay.classList.add('visible'));
+  }
+
+  function closeModal() {
+    overlay.classList.remove('visible');
+    setTimeout(() => overlay.classList.add('gone'), 200);
+  }
+
+  // ─────────────────────────────────────────────
+  //  Copy to clipboard
+  // ─────────────────────────────────────────────
+
+  copyBtn.addEventListener('click', async () => {
+    const changes = consolidateShorthands(diffCSS(baseline, snapshotCSS()));
+    const json = JSON.stringify(changes, null, 2);
+    const payload = `${INSTRUCTIONS}\n\n${json}`;
+
+    try {
+      await navigator.clipboard.writeText(payload);
+    } catch (_) {
+      // Fallback for non-HTTPS or denied permission
+      const ta = document.createElement('textarea');
+      ta.value = payload;
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+
+    copyBtn.textContent = '✓ Copied!';
+    copyBtn.classList.add('ok');
+    setTimeout(() => {
+      copyBtn.textContent = 'Copy All';
+      copyBtn.classList.remove('ok');
+    }, 2200);
+  });
+
+  // ─────────────────────────────────────────────
+  //  Event wiring
+  // ─────────────────────────────────────────────
+
+  btn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+  const onEsc = (e) => { if (e.key === 'Escape') closeModal(); };
+  document.addEventListener('keydown', onEsc);
+
+  // ─────────────────────────────────────────────
+  //  Capture baseline
+  // ─────────────────────────────────────────────
+
+  const baseline = snapshotCSS();
+
+  // ─────────────────────────────────────────────
+  //  Cleanup / re-init support
+  // ─────────────────────────────────────────────
+
+  window.__cssDiff = {
+    destroy() {
+      host.remove();
+      _font.remove();
+      document.removeEventListener('keydown', onEsc);
+      delete window.__cssDiff;
+    }
+  };
+
+
+
+})();
+
+// ------------
+// Ready to use
+// ------------
+
+</textarea>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="tool-identity">
+        <div class="tool-icon">&#x25C8;</div>
+        <div>
+          <div class="tool-name">CSS to AI</div>
+          <div class="tool-tagline">Browser DevTools &rarr; AI Editor</div>
+        </div>
+      </div>
+      <p class="tool-desc">
+        Captures CSS changes you make in browser DevTools and outputs a structured
+        JSON payload you can paste directly into any AI editor &mdash; no manual
+        copy-pasting, no token bloat.
+      </p>
+    </div>
+
+    <div class="card-steps">
+      <div class="steps-label">How to use</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">Click <strong>Copy Script</strong> below, then open browser DevTools on any page and
+            paste into the <code>Console</code> tab.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">Make CSS edits in the <code>Elements &gt; Styles</code> panel. Change values, disable
+            properties &mdash; anything you want.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">Click the floating <strong>CSS to AI</strong> button on the page, then paste the
+            result into Claude Code.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <p class="footer-hint">Re-paste the script anytime<br>to reset the baseline.</p>
+      <button class="copy-btn" id="copyBtn">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+          stroke-linejoin="round">
+          <rect x="5" y="5" width="9" height="9" rx="2" />
+          <path d="M11 5V3a2 2 0 0 0-2-2H3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
+        </svg>
+        Copy Script
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const btn = document.getElementById('copyBtn');
+    const src = document.getElementById('script-src');
+
+    const COPY_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="5" width="9" height="9" rx="2"/>
+      <path d="M11 5V3a2 2 0 0 0-2-2H3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+    </svg> Copy Script`;
+
+    const CHECK_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="2 8 6 12 14 4"/>
+    </svg> Copied!`;
+
+    btn.addEventListener('click', async () => {
+      const text = src.value;
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+
+      btn.classList.add('ok');
+      btn.innerHTML = CHECK_ICON;
+      setTimeout(() => {
+        btn.classList.remove('ok');
+        btn.innerHTML = COPY_ICON;
+      }, 2500);
+    });
+  </script>
+
+</body>
+
+</html>

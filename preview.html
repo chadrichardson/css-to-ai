@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS to AI — Dev Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+
+  <!-- Tool CSS — source of truth shared with the injected script in index.html.
+       When shipping, paste tool.css contents into styleEl.textContent inside
+       the <textarea id="script-src"> in index.html. -->
+  <link rel="stylesheet" href="tool.css">
+
+  <!-- Page chrome — not part of the tool -->
+  <style>
+    :root {
+      --parchment:    #f5f4ed;
+      --ivory:        #faf9f5;
+      --border-warm:  #e8e6dc;
+      --border-cream: #f0eee6;
+      --near-black:   #141413;
+      --stone-gray:   #87867f;
+      --terracotta:   #c96442;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--parchment);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--near-black);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .dev-label {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--near-black);
+      background: var(--ivory);
+      border: 1px solid var(--border-warm);
+      border-radius: 100px;
+      letter-spacing: -0.005em;
+      pointer-events: none;
+      z-index: 1;
+      box-shadow: rgba(0, 0, 0, 0.04) 0px 2px 8px;
+    }
+
+    .dev-label::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--terracotta);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="dev-label">Dev Preview</div>
+
+  <script>
+    // ─────────────────────────────────────────────
+    //  Fake data — populates the modal for preview
+    // ─────────────────────────────────────────────
+
+    const FAKE_CHANGES = [
+      { selector: '.card', property: 'background-color', oldValue: '#ffffff', newValue: '#f8fafc' },
+      { selector: '.btn-primary', property: 'border-radius', oldValue: '4px', newValue: '8px' },
+      { selector: 'h1', property: 'font-size', oldValue: '24px', newValue: '28px' },
+    ];
+
+    const INSTRUCTIONS =
+      'Below is a JSON array of CSS changes captured from browser DevTools.\n' +
+      'Each object has: selector, property, oldValue, newValue.\n' +
+      'Find the selector in the project\'s CSS file(s), locate the property, and update it from oldValue to newValue.\n' +
+      'If newValue is empty, remove the property entirely.\n' +
+      'Do not create new selectors or reorganize files — apply only these exact changes.';
+
+    // ─────────────────────────────────────────────
+    //  Shadow DOM host
+    // ─────────────────────────────────────────────
+
+    const host = document.createElement('div');
+    host.style.cssText = 'all:initial;position:fixed;top:0;left:0;pointer-events:none;z-index:2147483647;';
+    document.body.appendChild(host);
+    const shadow = host.attachShadow({ mode: 'open' });
+
+    // ─────────────────────────────────────────────
+    //  Load tool CSS from tool.css (requires http://)
+    // ─────────────────────────────────────────────
+
+    async function loadToolCSS() {
+      const res = await fetch('tool.css');
+      if (!res.ok) throw new Error(`Failed to load tool.css (${res.status}) — serve this page over http:// (try: python3 -m http.server)`);
+      return res.text();
+    }
+
+    // ─────────────────────────────────────────────
+    //  JSON syntax highlighter
+    // ─────────────────────────────────────────────
+
+    function highlightJSON(json) {
+      return json
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(
+          /("(\\u[0-9a-fA-F]{4}|\\[^u]|[^\\"])*"(\s*:)?|true|false|null|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+          (match) => {
+            if (/^"/.test(match)) {
+              return /:$/.test(match)
+                ? `<span class="jk">${match}</span>`
+                : `<span class="jv">${match}</span>`;
+            }
+            if (/true|false/.test(match)) return `<span class="jb">${match}</span>`;
+            return `<span class="jn">${match}</span>`;
+          }
+        );
+    }
+
+    // ─────────────────────────────────────────────
+    //  Init (async — waits for tool.css fetch)
+    // ─────────────────────────────────────────────
+
+    (async () => {
+      const toolCSS = await loadToolCSS();
+
+      const styleEl = document.createElement('style');
+      styleEl.textContent = toolCSS;
+      shadow.appendChild(styleEl);
+
+      // Preview overrides — lighten backdrop so the button stays visible
+      const previewOverrides = document.createElement('style');
+      previewOverrides.textContent = `
+        #overlay { background: rgba(20, 20, 19, 0.12); backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }
+        #modal   { pointer-events: all; }
+        #btn     { pointer-events: all; z-index: 1; }
+      `;
+      shadow.appendChild(previewOverrides);
+
+      // ── Floating button ──
+      const btn = document.createElement('button');
+      btn.id = 'btn';
+      btn.innerHTML = '<span class="btn-pip"></span>CSS to AI';
+      shadow.appendChild(btn);
+
+      // ── Modal ──
+      const overlay = document.createElement('div');
+      overlay.id = 'overlay';
+      overlay.classList.add('gone');
+      overlay.innerHTML = `
+        <div id="modal">
+          <div class="mh">
+            <div class="mh-icon">◈</div>
+            <span class="mh-title">CSS to AI</span>
+            <span class="mh-badge" id="badge">— changes</span>
+            <button class="mh-close" id="closeBtn" aria-label="Close">×</button>
+          </div>
+
+          <div class="mb" id="modalBody">
+            <div class="s-instructions">
+              <div class="s-label">Instructions for AI</div>
+              <p>${INSTRUCTIONS}</p>
+            </div>
+            <div class="s-json">
+              <div class="s-label">JSON Diff</div>
+              <pre class="json-pre" id="jsonPre"></pre>
+            </div>
+          </div>
+
+          <div class="mf">
+            <span class="mf-meta" id="footerMeta"></span>
+            <button class="copy-btn" id="copyBtn">Copy All</button>
+          </div>
+        </div>
+      `;
+      shadow.appendChild(overlay);
+
+      const badge = shadow.getElementById('badge');
+      const jsonPre = shadow.getElementById('jsonPre');
+      const footerMeta = shadow.getElementById('footerMeta');
+      const copyBtn = shadow.getElementById('copyBtn');
+      const closeBtn = shadow.getElementById('closeBtn');
+
+      function openModal() {
+        const changes = FAKE_CHANGES;
+        const n = changes.length;
+        const json = JSON.stringify(changes, null, 2);
+
+        badge.textContent = `${n} change${n !== 1 ? 's' : ''}`;
+        footerMeta.textContent = `${n} object${n !== 1 ? 's' : ''} · ${json.length} chars`;
+        jsonPre.innerHTML = highlightJSON(json);
+
+        overlay.classList.remove('gone');
+        requestAnimationFrame(() => overlay.classList.add('visible'));
+      }
+
+      function closeModal() {
+        overlay.classList.remove('visible');
+        setTimeout(() => overlay.classList.add('gone'), 200);
+      }
+
+      btn.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      // Copy button — noop in preview (no real payload)
+      copyBtn.addEventListener('click', () => {
+        copyBtn.textContent = '✓ Copied!';
+        copyBtn.classList.add('ok');
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy All';
+          copyBtn.classList.remove('ok');
+        }, 2200);
+      });
+
+      // Auto-open on load
+      openModal();
+    })();
+  </script>
+
+</body>
+
+</html>
